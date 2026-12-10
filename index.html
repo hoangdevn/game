@@ -1189,10 +1189,6 @@
                     </div>
                 </div>
             </div>
-
-                    </button>
-                </div>
-            </div>
             <!-- ============================================================== -->
             <!-- STORY MODE MODAL (CHẾ ĐỘ CỐT TRUYỆN 4000 NĂM LỊCH SỬ)          -->
             <!-- ============================================================== -->
@@ -2844,7 +2840,7 @@ Bỗng dưng bạn bị xuyên vào đoạn phim trong vai của một người 
                     light: 28,
                     heavy: 70,
                     spec1: charKey === 'an_duong_vuong' ? 14 : 135,
-                    spec2: charKey === 'hai_ba_trung' ? 28 : 165
+                    spec2: charKey === 'hai_ba_trung' ? 28 : (charKey === 'trang_quynh' ? 480 : 165)
                 };
                 this.pendingSpecial = null;
                 this.currentAttack = null;
@@ -6321,6 +6317,7 @@ if (f.charKey === 'hai_ba_trung' && f.trungForm === 'trung_nhi') {
                 const puppetArmY = f.y - 46;
                 const playerHandX = playerAnchorX + (f.isP1 ? 52 : -52) + armShift;
                 const playerHandY = this.height + 24;
+
                 ctx.save();
                 const drawWoodenPole = (x1, y1, w1, x2, y2, w2, isMainPole) => {
                     if (isCollapsed) {
