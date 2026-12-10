@@ -298,6 +298,494 @@
     filter: grayscale(0.75);
     cursor: not-allowed;
 }
+/* =========================================================
+   GIAO DIỆN SẢNH RIÊNG CHO ĐIỆN THOẠI (CHỈ ÁP DỤNG CHO SẢNH)
+   ========================================================= */
+#lobbyScreen.phone-lobby-mode {
+  position: relative;
+  overflow: hidden;
+}
+
+/* 1. Khung Avatar góc trên trái */
+#lobbyScreen.phone-lobby-mode .lobby-avatar-box {
+  position: absolute;
+  top: 8px;
+  left: 10px;
+  transform: scale(0.82);
+  transform-origin: top left;
+  z-index: 20;
+}
+
+/* 2. Khu vực 2 thanh công cụ ngang + Nút TRẬN CHIẾN bên trái */
+#lobbyScreen.phone-lobby-mode .phone-left-controls {
+  position: absolute;
+  top: 78px; /* Nằm ngay dưới khung Avatar */
+  left: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  z-index: 25;
+}
+
+/* Từng thanh khay gỗ nâu viền vàng có thể thu gọn */
+#lobbyScreen.phone-lobby-mode .phone-drawer-row {
+  display: flex;
+  align-items: center;
+  background: rgba(62, 30, 12, 0.92);
+  border: 1.5px solid #c5922c;
+  border-radius: 8px;
+  padding: 4px 4px 4px 6px;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  max-width: 58vw;
+}
+
+/* Trạng thái khi bấm nút < để thu gọn thanh sang mép trái */
+#lobbyScreen.phone-lobby-mode .phone-drawer-row.collapsed {
+  transform: translateX(calc(-100% + 28px));
+}
+
+#lobbyScreen.phone-lobby-mode .phone-drawer-items {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+#lobbyScreen.phone-lobby-mode .phone-drawer-items::-webkit-scrollbar {
+  display: none;
+}
+
+/* Các nút nhỏ bên trong 2 thanh */
+#lobbyScreen.phone-lobby-mode .phone-drawer-items button {
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 999px;
+  white-space: nowrap;
+  min-width: auto;
+  height: 28px;
+  line-height: 1;
+}
+
+/* Nút mũi tên < / > màu xám nhạt ở đầu phải mỗi thanh */
+.phone-drawer-toggle {
+  display: none; /* Ẩn trên PC và Máy tính bảng */
+}
+
+#lobbyScreen.phone-lobby-mode .phone-drawer-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 32px;
+  margin-left: 6px;
+  background: #d5d8dc;
+  color: #1c2833;
+  border: none;
+  border-radius: 6px;
+  font-weight: 900;
+  font-size: 13px;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+}
+
+/* 3. Nút TRẬN CHIẾN lớn màu vàng đổ bóng hồng */
+#lobbyScreen.phone-lobby-mode .btn-battle-main {
+  margin-top: 2px;
+  padding: 12px 34px;
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  color: #6d1010;
+  background: linear-gradient(180deg, #ffe066 0%, #ffc107 100%);
+  border: 2px solid #fff3b0;
+  border-radius: 16px;
+  box-shadow: 0 5px 0 #d81b60, 0 8px 16px rgba(0, 0, 0, 0.45);
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: transform 0.1s ease;
+}
+
+#lobbyScreen.phone-lobby-mode .btn-battle-main:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #d81b60, 0 4px 8px rgba(0, 0, 0, 0.45);
+}
+
+/* 4. Bảng "Bản Cập Nhật Lịch Sử" gọn ở góc trên phải */
+#lobbyScreen.phone-lobby-mode .lobby-update-panel {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  width: 265px;
+  max-height: 175px;
+  padding: 10px 12px;
+  font-size: 11px;
+  line-height: 1.35;
+  overflow-y: auto;
+  z-index: 20;
+}
+
+#lobbyScreen.phone-lobby-mode .lobby-update-panel h3 {
+  font-size: 14px;
+  margin-bottom: 6px;
+}
+
+/* =========================================================
+   POPUP HỎI THIẾT BỊ (ĐIỆN THOẠI HAY MÁY TÍNH BẢNG)
+   ========================================================= */
+.device-select-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.72);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+}
+
+.device-select-overlay.active {
+  display: flex;
+}
+
+.device-select-box {
+  background: linear-gradient(180deg, #4e2712 0%, #2d1508 100%);
+  border: 2.5px solid #e0a938;
+  border-radius: 16px;
+  padding: 20px 24px;
+  width: 90%;
+  max-width: 400px;
+  text-align: center;
+  color: #fff3d6;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+}
+
+.device-select-box h3 {
+  margin: 0 0 8px;
+  color: #ffd54f;
+  font-size: 18px;
+}
+
+.device-select-box p {
+  margin: 0 0 16px;
+  font-size: 13px;
+  color: #f5deb3;
+}
+
+.device-choice-group {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
+
+.device-choice-btn {
+  flex: 1;
+  padding: 12px 10px;
+  border-radius: 12px;
+  border: 2px solid #ffd54f;
+  background: linear-gradient(180deg, #8b1e1e 0%, #5c1010 100%);
+  color: #fff;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.device-choice-btn small {
+  font-size: 11px;
+  font-weight: 400;
+  color: #ffe082;
+}
+
+.device-choice-btn:hover {
+  filter: brightness(1.12);
+}
+/* ============================================================== */
+        /* BỐ CỤC SẢNH: GIỮ NGUYÊN PC & THU GỌN KHI CHỌN ĐIỆN THOẠI       */
+        /* ============================================================== */
+        body:not(.mobile-phone-mode) .phone-left-controls {
+            display: contents;
+        }
+        body:not(.mobile-phone-mode) .phone-drawer-toggle {
+            display: none !important;
+        }
+        body:not(.mobile-phone-mode) #drawerRow1 .phone-drawer-items {
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+        }
+        body:not(.mobile-phone-mode) #drawerRow2 {
+            position: absolute;
+            left: 1.25rem;
+            bottom: 1.25rem;
+            right: 17rem;
+            z-index: 26;
+        }
+        body:not(.mobile-phone-mode) #drawerRow2 .phone-drawer-items {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 0.625rem;
+            width: 100%;
+            max-width: 42rem;
+        }
+        body:not(.mobile-phone-mode) #btnLobbyFight {
+            position: absolute;
+            right: 1.25rem;
+            bottom: 1.25rem;
+            z-index: 26;
+        }
+
+        /* CHẾ ĐỘ ĐIỆN THOẠI (body.mobile-phone-mode) */
+        body.mobile-phone-mode .lobby-avatar-box {
+            width: 52px !important;
+            height: 52px !important;
+            flex-shrink: 0;
+        }
+        body.mobile-phone-mode .lobby-update-panel {
+            width: 205px !important;
+            min-height: auto !important;
+            padding: 8px 10px !important;
+            font-size: 10px !important;
+        }
+        body.mobile-phone-mode .phone-left-controls {
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: flex-start !important;
+            gap: 6px !important;
+        }
+        body.mobile-phone-mode .phone-drawer-row {
+            display: inline-flex !important;
+            flex-direction: row !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 4px !important;
+            min-width: 52px;
+            max-width: calc(100vw - 24px);
+            height: 34px !important;
+            background: rgba(20, 9, 6, 0.85);
+            border: 1.5px solid rgba(245, 158, 11, 0.65);
+            border-radius: 9999px;
+            padding: 3px 6px !important;
+            backdrop-filter: blur(4px);
+        }
+        body.mobile-phone-mode .phone-drawer-items {
+            display: flex !important;
+            flex-direction: row !important;
+            flex-wrap: nowrap !important;
+            align-items: center !important;
+            gap: 4px !important;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+        body.mobile-phone-mode .phone-drawer-items::-webkit-scrollbar {
+            display: none;
+        }
+        body.mobile-phone-mode .phone-drawer-items button {
+            width: 52px !important;
+            min-width: 52px !important;
+            height: 26px !important;
+            padding: 0 4px !important;
+            font-size: 9px !important;
+            line-height: 1 !important;
+            white-space: nowrap !important;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            border-radius: 9999px !important;
+            flex-shrink: 0;
+        }
+        body.mobile-phone-mode .phone-drawer-row.collapsed .phone-drawer-items {
+            display: none !important;
+        }
+        body.mobile-phone-mode .phone-drawer-toggle {
+            display: inline-flex !important;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            flex-shrink: 0;
+            border-radius: 9999px;
+            background: #b45309;
+            color: #fef3c7;
+            font-weight: 900;
+            font-size: 12px;
+            border: 1px solid #fbbf24;
+            cursor: pointer;
+        }
+        body.mobile-phone-mode .btn-battle-main {
+            width: 52px !important;
+            min-width: 52px !important;
+            padding: 6px 2px !important;
+            font-size: 10px !important;
+            line-height: 1.15 !important;
+            text-align: center !important;
+            white-space: normal !important;
+            border-width: 3px !important;
+            border-radius: 16px !important;
+            box-shadow: -3px -2px 0px #5ce1e6, 3px 3px 0px #ff007f, 0 6px 14px rgba(0,0,0,0.6) !important;
+        }
+
+        /* MODAL CHỌN THIẾT BỊ (#mobileDeviceModal) */
+        .device-select-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: rgba(0, 0, 0, 0.82);
+            backdrop-filter: blur(4px);
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .device-select-overlay.active {
+            display: flex;
+        }
+        .device-select-box {
+            background: linear-gradient(145deg, #27120b 0%, #140906 100%);
+            border: 3px solid #f59e0b;
+            border-radius: 20px;
+            padding: 20px 24px;
+            max-width: 420px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
+            color: #fef3c7;
+        }
+        .device-select-box h3 {
+            font-size: 20px;
+            font-weight: 900;
+            color: #fbbf24;
+            margin: 0 0 6px;
+        }
+        .device-select-box p {
+            font-size: 13px;
+            margin: 0 0 16px;
+            color: #fde68a;
+        }
+        .device-choice-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .device-choice-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            padding: 14px 10px;
+            border-radius: 14px;
+            background: linear-gradient(180deg, #991b1b 0%, #5c0f0f 100%);
+            border: 2px solid #f59e0b;
+            color: #fef3c7;
+            font-weight: 900;
+            font-size: 14px;
+            cursor: pointer;
+            transition: transform 0.12s ease, filter 0.12s ease;
+        }
+        .device-choice-btn:hover {
+            filter: brightness(1.15);
+            transform: translateY(-2px);
+        }
+        .device-choice-btn small {
+            font-size: 11px;
+            font-weight: 600;
+            color: #fcd34d;
+        }
+        /* ============================================================== */
+        /* THU NHỎ BẢNG CHỌN & THÔNG TIN NHÂN VẬT TRÊN ĐIỆN THOẠI         */
+        /* ============================================================== */
+
+        /* 1. Popup chi tiết nhân vật (#charInspectPopup) */
+        body.mobile-phone-mode #charInspectPopup {
+            padding: 6px !important;
+        }
+        body.mobile-phone-mode #charInspectPopup > .lacquer-panel {
+            max-width: 440px !important;
+            width: 94% !important;
+            max-height: 92% !important;
+            overflow-y: auto !important;
+            padding: 10px 12px !important;
+            border-radius: 14px !important;
+            border-width: 1.5px !important;
+        }
+        body.mobile-phone-mode #charInspectPopup > .lacquer-panel > div:first-child {
+            padding-bottom: 6px !important;
+            margin-bottom: 6px !important;
+        }
+        body.mobile-phone-mode #showcaseCharIcon {
+            font-size: 24px !important;
+            line-height: 1 !important;
+        }
+        body.mobile-phone-mode #showcaseCharName {
+            font-size: 13px !important;
+            line-height: 1.2 !important;
+        }
+        body.mobile-phone-mode #showcaseCharRole {
+            font-size: 10px !important;
+        }
+        body.mobile-phone-mode #btnCloseInspectPopup {
+            padding: 3px 8px !important;
+            font-size: 10px !important;
+        }
+        body.mobile-phone-mode #showcaseCharStats {
+            padding: 4px 8px !important;
+            margin-bottom: 6px !important;
+            font-size: 10px !important;
+            gap: 8px !important;
+            flex-wrap: wrap !important;
+        }
+        body.mobile-phone-mode #p1CharDesc {
+            padding: 6px 8px !important;
+            margin-bottom: 6px !important;
+            font-size: 10px !important;
+            line-height: 1.35 !important;
+        }
+        body.mobile-phone-mode #showcaseCharMoves {
+            display: grid !important;
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 4px !important;
+            margin-bottom: 8px !important;
+            font-size: 10px !important;
+            line-height: 1.25 !important;
+        }
+        body.mobile-phone-mode #showcaseCharMoves > div {
+            padding: 4px 6px !important;
+        }
+        body.mobile-phone-mode #showcaseCharMoves > div:last-child {
+            grid-column: span 2 / span 2 !important;
+        }
+        body.mobile-phone-mode #inspectLockNotice {
+            font-size: 10px !important;
+        }
+        body.mobile-phone-mode #btnPickInspectedP1,
+        body.mobile-phone-mode #btnPickInspectedP2 {
+            padding: 5px 9px !important;
+            font-size: 10px !important;
+        }
+
+        /* 2. Thu gọn luôn lưới thẻ nhân vật (#selectModal) cho vừa màn hình ngang */
+        body.mobile-phone-mode #selectModal {
+            padding: 8px 10px !important;
+        }
+        body.mobile-phone-mode #charCardsGrid {
+            grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+            gap: 6px !important;
+        }
+        body.mobile-phone-mode #charCardsGrid .char-brown-card {
+            padding: 6px 4px !important;
+            border-radius: 12px !important;
+            font-size: 10px !important;
+        }
+        body.mobile-phone-mode #btnSelectSlotP1,
+        body.mobile-phone-mode #btnSelectSlotP2 {
+            padding: 5px 10px !important;
+            font-size: 10px !important;
+            border-width: 2px !important;
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between bg-[#0c0705]">
@@ -592,9 +1080,10 @@
             <!-- ============================================================== -->
             <div id="lobbyOverlay" class="absolute inset-0 z-[25] flex flex-col justify-between p-3 sm:p-5 pointer-events-none">
                 <div class="flex items-start justify-between w-full flex-1">
-                    <!-- Left Column: Avatar + Pill Buttons -->
+                    <!-- Cột trái: Avatar + Cụm nút thu gọn Mobile (.phone-left-controls) -->
                     <div class="flex flex-col items-start gap-2 sm:gap-2.5 pointer-events-auto">
-                        <div id="lobbyAvatarBox" class="w-16 h-16 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border-2 border-stone-800 hover:border-amber-400 shadow-2xl bg-[#111827] relative group cursor-pointer transition" title="Nhấp để tự chọn hoặc tải lên Avatar của bạn">
+                        <!-- 1. Khung Avatar (Đã thêm class lobby-avatar-box) -->
+                        <div id="lobbyAvatarBox" class="lobby-avatar-box w-16 h-16 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border-2 border-stone-800 hover:border-amber-400 shadow-2xl bg-[#111827] relative group cursor-pointer transition" title="Nhấp để tự chọn hoặc tải lên Avatar của bạn">
                             <div id="lobbyAvatarSvgWrap" class="w-full h-full">
                                 <svg viewBox="0 0 100 100" class="w-full h-full">
                                     <defs>
@@ -624,26 +1113,62 @@
                                 Nghệ Nhân
                             </div>
                         </div>
-                        <div class="flex flex-col gap-1.5 sm:gap-2 mt-0.5">
-                            <button id="btnLobbyMusic" class="pill-pink-orange w-20 sm:w-28 py-1.5 sm:py-2.5 rounded-full text-white font-bold text-xs sm:text-sm text-center cursor-pointer">
-                                Nhạc
-                            </button>
-                            <button id="btnLobbyKeys" class="pill-pink-orange w-20 sm:w-28 py-1.5 sm:py-2.5 rounded-full text-white font-bold text-xs sm:text-sm text-center cursor-pointer">
-                                Nút
-                            </button>
-                            <button id="btnLobbyMode" class="pill-pink-orange w-20 sm:w-28 py-1.5 sm:py-2.5 rounded-full text-white font-bold text-xs sm:text-sm text-center cursor-pointer">
-                                Chế độ
-                            </button>
-                            <button id="btnLobbyOnline" class="pill-pink-orange w-20 sm:w-28 py-1.5 sm:py-2 rounded-full text-white font-black text-[11px] sm:text-xs text-center cursor-pointer ring-2 ring-cyan-300/80">
-                                🌐 Online
-                            </button>
-                            <button id="btnLobbyFullscreen" class="pill-pink-orange w-20 sm:w-28 py-1.5 sm:py-2 rounded-full text-white font-bold text-[11px] sm:text-xs text-center cursor-pointer">
-                                ⛶ Toàn màn
+
+                        <!-- 2. Khối gom 2 thanh nút + nút TRẬN CHIẾN (.phone-left-controls) -->
+                        <div class="phone-left-controls flex flex-col gap-1.5 sm:gap-2 mt-0.5">
+                            <!-- Thanh 1: Cài đặt & Chế độ (Đã đổi chỗ Mobile và Nhạc) -->
+<div class="phone-drawer-row flex items-center gap-1" id="drawerRow1">
+    <div class="phone-drawer-items flex flex-col gap-1.5 sm:gap-2">
+        <button id="btnMobileToggle" onclick="handleMobileModeClick()" class="pill-pink-orange w-20 sm:w-28 py-1.5 sm:py-2 rounded-full text-white font-bold text-[11px] sm:text-xs text-center cursor-pointer">
+            Mobile: Tắt
+        </button>
+        <button id="btnLobbyKeys" class="pill-pink-orange w-20 sm:w-28 py-1.5 sm:py-2.5 rounded-full text-white font-bold text-xs sm:text-sm text-center cursor-pointer">
+            Nút
+        </button>
+        <button id="btnLobbyMode" class="pill-pink-orange w-20 sm:w-28 py-1.5 sm:py-2.5 rounded-full text-white font-bold text-xs sm:text-sm text-center cursor-pointer">
+            Chế độ
+        </button>
+        <button id="btnLobbyOnline" class="pill-pink-orange w-20 sm:w-28 py-1.5 sm:py-2 rounded-full text-white font-black text-[11px] sm:text-xs text-center cursor-pointer ring-2 ring-cyan-300/80">
+            🌐 Online
+        </button>
+        <button id="btnLobbyFullscreen" class="pill-pink-orange w-20 sm:w-28 py-1.5 sm:py-2 rounded-full text-white font-bold text-[11px] sm:text-xs text-center cursor-pointer">
+            ⛶ Toàn màn
+        </button>
+        <button id="btnLobbyMusic" class="pill-pink-orange w-20 sm:w-28 py-1.5 sm:py-2.5 rounded-full text-white font-bold text-xs sm:text-sm text-center cursor-pointer">
+            Nhạc
+        </button>
+    </div>
+    <button type="button" class="phone-drawer-toggle" onclick="toggleLobbyDrawer('drawerRow1', this)">&lt;</button>
+</div>
+
+                            <!-- Thanh 2: Tính năng & Nhân vật (Giữ nguyên các ID cũ) -->
+                            <div class="phone-drawer-row flex items-center gap-1" id="drawerRow2">
+                                <div class="phone-drawer-items grid grid-cols-4 gap-1.5 sm:gap-2.5">
+                                    <button id="btnLobbyStory" class="pill-gold-metal py-3 sm:py-5 px-1.5 rounded-3xl font-black text-[11px] sm:text-sm tracking-wide text-center truncate cursor-pointer ring-2 ring-red-600">
+                                        📜 Cốt Truyện
+                                    </button>
+                                    <button id="btnLobbyGuide" class="pill-gold-metal py-3 sm:py-5 px-1.5 rounded-3xl font-black text-[11px] sm:text-sm tracking-wide text-center truncate cursor-pointer">
+                                        Hướng Dẫn
+                                    </button>
+                                    <button id="btnLobbyHazard" class="pill-gold-metal py-3 sm:py-5 px-1.5 rounded-3xl font-black text-[11px] sm:text-sm tracking-wide text-center truncate cursor-pointer">
+                                        Bẫy chuồng trò
+                                    </button>
+                                    <button id="btnLobbyChars" class="pill-gold-metal py-3 sm:py-5 px-1.5 rounded-3xl font-black text-[11px] sm:text-sm tracking-wide text-center truncate cursor-pointer">
+                                        Nhân Vật
+                                    </button>
+                                </div>
+                                <button type="button" class="phone-drawer-toggle" onclick="toggleLobbyDrawer('drawerRow2', this)">&lt;</button>
+                            </div>
+
+                            <!-- Nút vào trận chính (Giữ nguyên ID btnLobbyFight) -->
+                            <button id="btnLobbyFight" class="btn-battle-main btn-tran-chien px-5 sm:px-9 py-3.5 sm:py-6 font-black text-lg sm:text-3xl tracking-wider uppercase shrink-0 cursor-pointer">
+                                TRẬN CHIẾN
                             </button>
                         </div>
                     </div>
-                    <!-- Right Column: "Bản Cập Nhật" -->
-                    <div class="patch-notes-box w-56 sm:w-72 md:w-80 p-3.5 sm:p-4 text-amber-100 pointer-events-auto flex flex-col justify-between min-h-[170px] sm:min-h-[225px] mt-1 mr-1">
+
+                    <!-- Cột phải: "Bản Cập Nhật Lịch Sử" (Đã thêm class lobby-update-panel) -->
+                    <div class="lobby-update-panel patch-notes-box w-56 sm:w-72 md:w-80 p-3.5 sm:p-4 text-amber-100 pointer-events-auto flex flex-col justify-between min-h-[170px] sm:min-h-[225px] mt-1 mr-1">
                         <div>
                             <h3 class="text-center font-black text-base sm:text-xl text-[#0d0705] tracking-wide mb-2 drop-shadow-sm">
                                 Bản Cập Nhật Lịch Sử
@@ -663,24 +1188,8 @@
                         </div>
                     </div>
                 </div>
-                <!-- BOTTOM ROW: 4 GOLD METALLIC BUTTONS + GIANT "TRẬN CHIẾN" BUTTON -->
-                <div class="flex flex-wrap sm:flex-nowrap items-end justify-between gap-2 sm:gap-3 w-full mt-2 pointer-events-auto">
-                    <div class="grid grid-cols-4 gap-1.5 sm:gap-2.5 flex-1 max-w-2xl">
-                        <button id="btnLobbyStory" class="pill-gold-metal py-3 sm:py-5 px-1.5 rounded-3xl font-black text-[11px] sm:text-sm tracking-wide text-center truncate cursor-pointer ring-2 ring-red-600">
-                            📜 Cốt Truyện
-                        </button>
-                        <button id="btnLobbyGuide" class="pill-gold-metal py-3 sm:py-5 px-1.5 rounded-3xl font-black text-[11px] sm:text-sm tracking-wide text-center truncate cursor-pointer">
-                            Hướng Dẫn
-                        </button>
-                        <button id="btnLobbyHazard" class="pill-gold-metal py-3 sm:py-5 px-1.5 rounded-3xl font-black text-[11px] sm:text-sm tracking-wide text-center truncate cursor-pointer">
-                            Bẫy chuồng trò
-                        </button>
-                        <button id="btnLobbyChars" class="pill-gold-metal py-3 sm:py-5 px-1.5 rounded-3xl font-black text-[11px] sm:text-sm tracking-wide text-center truncate cursor-pointer">
-                            Nhân Vật
-                        </button>
-                    </div>
-                    <button id="btnLobbyFight" class="btn-tran-chien px-5 sm:px-9 py-3.5 sm:py-6 font-black text-lg sm:text-3xl tracking-wider uppercase shrink-0 cursor-pointer">
-                        TRẬN CHIẾN
+            </div>
+
                     </button>
                 </div>
             </div>
@@ -5812,7 +6321,6 @@ if (f.charKey === 'hai_ba_trung' && f.trungForm === 'trung_nhi') {
                 const puppetArmY = f.y - 46;
                 const playerHandX = playerAnchorX + (f.isP1 ? 52 : -52) + armShift;
                 const playerHandY = this.height + 24;
-
                 ctx.save();
                 const drawWoodenPole = (x1, y1, w1, x2, y2, w2, isMainPole) => {
                     if (isCollapsed) {
@@ -7813,7 +8321,69 @@ if (f.charKey === 'hai_ba_trung' && f.trungForm === 'trung_nhi') {
             }
         }
         window.OnlineBridge = new OnlineMultiplayerManager();
+    // ====================================================================
+        // ĐIỀU KHIỂN CHẾ ĐỘ ĐIỆN THOẠI / MÁY TÍNH BẢNG & NGĂN KÉO SẢNH
+        // ====================================================================
+        function syncLobbyMobileButtonText() {
+            const isOn = typeof game !== 'undefined' && game && game.mobileMode;
+            const lobbyMobBtn = document.getElementById('btnMobileToggle');
+            if (lobbyMobBtn) {
+                lobbyMobBtn.textContent = isOn ? 'Mobile: Bật' : 'Mobile: Tắt';
+            }
+        }
+
+        function handleMobileModeClick() {
+            if (typeof game === 'undefined' || !game) return;
+            if (!game.mobileMode) {
+                const modal = document.getElementById('mobileDeviceModal');
+                if (modal) modal.classList.add('active');
+            } else {
+                game.mobileMode = false;
+                document.body.classList.remove('mobile-phone-mode', 'mobile-tablet-mode');
+                game.updateMobileModeUI();
+                syncLobbyMobileButtonText();
+            }
+        }
+
+        function applyMobileDevice(deviceType) {
+            const modal = document.getElementById('mobileDeviceModal');
+            if (modal) modal.classList.remove('active');
+            if (typeof game !== 'undefined' && game) {
+                game.mobileMode = true;
+                document.body.classList.remove('mobile-phone-mode', 'mobile-tablet-mode');
+                if (deviceType === 'phone') {
+                    document.body.classList.add('mobile-phone-mode');
+                } else {
+                    document.body.classList.add('mobile-tablet-mode');
+                }
+                game.updateMobileModeUI();
+                syncLobbyMobileButtonText();
+            }
+        }
+
+        function toggleLobbyDrawer(rowId, btn) {
+            const row = document.getElementById(rowId);
+            if (!row) return;
+            const isCollapsed = row.classList.toggle('collapsed');
+            if (btn) btn.innerHTML = isCollapsed ? '&gt;' : '&lt;';
+        }
     </script>
+    <div class="device-select-overlay" id="mobileDeviceModal">
+      <div class="device-select-box">
+        <h3>Chọn Thiết Bị</h3>
+        <p>Bạn đang dùng <b>điện thoại</b> hay <b>máy tính bảng</b>?</p>
+        <div class="device-choice-group">
+          <button type="button" class="device-choice-btn" onclick="applyMobileDevice('phone')">
+            <span>📱 Điện thoại</span>
+            <small>Thu gọn sảnh + Phím cảm ứng</small>
+          </button>
+          <button type="button" class="device-choice-btn" onclick="applyMobileDevice('tablet')">
+            <span>📟 Máy tính bảng</span>
+            <small>Giữ sảnh PC + Phím cảm ứng</small>
+          </button>
+        </div>
+      </div>
+    </div>
 </body>
 </html>
 
