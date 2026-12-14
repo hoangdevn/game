@@ -786,7 +786,43 @@
             font-size: 10px !important;
             border-width: 2px !important;
         }
-    </style>
+    
+/* =========================================================
+   GIAO DIỆN SẢNH ĐẤU CHUYÊN (CẤM / CHỌN BO5 - 14 TƯỚNG)
+   ========================================================= */
+.draft-card-item {
+    background: linear-gradient(180deg, #5c2412 0%, #2b1008 100%);
+    border: 1.5px solid rgba(245, 158, 11, 0.55);
+    border-radius: 10px;
+    transition: transform 0.1s ease, border-color 0.12s ease, filter 0.15s ease;
+    touch-action: manipulation;
+}
+.draft-card-item:hover:not(.draft-disabled) {
+    transform: translateY(-2px) scale(1.04);
+    border-color: #fde047;
+    box-shadow: 0 0 12px rgba(250, 204, 21, 0.55);
+}
+.draft-card-item:active:not(.draft-disabled) {
+    transform: scale(0.95);
+}
+.draft-card-item.draft-disabled {
+    background: #140d0b;
+    border-color: rgba(120, 113, 108, 0.35);
+    filter: grayscale(1) brightness(0.45);
+    cursor: not-allowed;
+    pointer-events: none;
+}
+.draft-ban-slot {
+    background: rgba(24, 12, 10, 0.88);
+    border: 1.5px dashed rgba(248, 113, 113, 0.65);
+    border-radius: 8px;
+}
+.draft-ban-slot.filled {
+    border-style: solid;
+    border-color: #ef4444;
+    background: linear-gradient(180deg, #450a0a 0%, #1c0707 100%);
+}
+</style>
 </head>
 <body class="min-h-screen flex flex-col justify-between bg-[#0c0705]">
         <!-- TOP NAVIGATION / SANDBOX BAR -->
@@ -1391,6 +1427,17 @@
                                 <option value="online">🌐 2 Người Online (Mã Phòng / Ghép Ngẫu Nhiên)</option>
                                 <option value="dummy">🪵 1 Người: Tập Với Bù Nhìn Gỗ</option>
                             </select>
+                            <div id="local2PFormatBox" class="hidden mt-2 p-2.5 rounded-lg bg-amber-900/50 border border-amber-400/70">
+                                <div class="text-[11px] font-black text-amber-300 uppercase mb-1.5">⚔️ Thể Thức Đấu 2 Người Chung Máy:</div>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <button type="button" data-format="normal" class="btn-2p-format py-1.5 px-2 rounded-lg font-black text-xs bg-amber-500 text-stone-950 border border-yellow-200 cursor-pointer">
+                                        🎮 Đấu Thường (Như Cũ)
+                                    </button>
+                                    <button type="button" data-format="pro" class="btn-2p-format py-1.5 px-2 rounded-lg font-black text-xs bg-stone-900 text-amber-200 border border-amber-500/50 cursor-pointer">
+                                        🏆 Đấu Chuyên (Cấm/Chọn BO5)
+                                    </button>
+                                </div>
+                            </div>
                         </div>
                         <div class="p-2.5 rounded-lg bg-red-950/60 border-2 border-amber-400/80 flex items-center justify-between gap-2">
                             <div>
@@ -1503,11 +1550,21 @@
                             Mã Nghệ Nhân (ID): <span id="onlineUserIdDisplay" class="font-bold text-white">Đang khởi tạo...</span>
                         </div>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <label class="text-[11px] text-amber-300 font-bold">Rối của bạn:</label>
-                        <select id="onlineCharQuickSelect" class="bg-stone-950 text-amber-200 text-xs px-2.5 py-1.5 rounded-lg border border-amber-500 font-bold">
-                            <option value="chu_teu">🪭 Chú Tễu</option>
-                        </select>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="flex items-center gap-1.5 bg-black/50 p-1 rounded-lg border border-indigo-400/50">
+                            <button type="button" id="btnOnlineFormatNormal" class="px-2.5 py-1 rounded text-[11px] font-black bg-indigo-600 text-white cursor-pointer">
+                                🎮 Đấu Thường
+                            </button>
+                            <button type="button" id="btnOnlineFormatPro" class="px-2.5 py-1 rounded text-[11px] font-black text-indigo-200 hover:bg-indigo-900/60 cursor-pointer">
+                                🏆 Đấu Chuyên (BO5)
+                            </button>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <label class="text-[11px] text-amber-300 font-bold">Rối của bạn:</label>
+                            <select id="onlineCharQuickSelect" class="bg-stone-950 text-amber-200 text-xs px-2.5 py-1.5 rounded-lg border border-amber-500 font-bold">
+                                <option value="chu_teu">🪭 Chú Tễu</option>
+                            </select>
+                        </div>
                     </div>
                 </div>
                 <div id="onlineFeedbackBanner" class="hidden mb-2 px-3 py-2 rounded-lg bg-red-950/90 border border-red-400 text-xs font-bold text-red-200"></div>
@@ -1777,6 +1834,88 @@
                     </div>
                 </div>
             </div>
+            <!-- SẢNH ĐẤU CHUYÊN CẤM / CHỌN BO5 -->
+            <div id="competitiveDraftModal" class="hidden absolute inset-0 bg-[#130805]/95 backdrop-blur-md z-[36] flex flex-col justify-between p-2 sm:p-3.5 select-none">
+                <!-- HÀNG TRÊN: Bảng Ván / Tỉ Số + Đồng Hồ 15s + 4 Ô Tướng Bị Cấm -->
+                <div class="grid grid-cols-12 items-center gap-1.5 sm:gap-2 bg-black/70 border border-amber-500/60 rounded-xl px-2.5 py-1.5">
+                    <!-- Cấm của P1 (2 ô) -->
+                    <div class="col-span-4 flex items-center gap-1.5">
+                        <span class="text-[10px] sm:text-xs font-black text-red-400 uppercase whitespace-nowrap">🚫 Cấm P1:</span>
+                        <div id="draftBanP1_0" class="draft-ban-slot w-9 h-9 sm:w-11 sm:h-11 flex items-center justify-center text-base sm:text-xl text-stone-500">?</div>
+                        <div id="draftBanP1_1" class="draft-ban-slot w-9 h-9 sm:w-11 sm:h-11 flex items-center justify-center text-base sm:text-xl text-stone-500">?</div>
+                    </div>
+
+                    <!-- Trung tâm: Ván / Tỉ số BO5 + Đồng hồ đếm ngược 15 giây -->
+                    <div class="col-span-4 flex flex-col items-center justify-center text-center">
+                        <div class="flex items-center gap-2 text-xs sm:text-sm font-black">
+                            <span class="text-amber-300">P1: <span id="draftScoreP1" class="text-base sm:text-lg text-yellow-300">0</span></span>
+                            <span id="draftRoundLabel" class="px-2 py-0.5 rounded-full bg-red-900 border border-amber-400 text-[10px] sm:text-xs text-amber-100">VÁN 1 / 5 (BO5)</span>
+                            <span class="text-emerald-300">P2: <span id="draftScoreP2" class="text-base sm:text-lg text-emerald-300">0</span></span>
+                        </div>
+                        <div class="flex items-center gap-2 mt-0.5">
+                            <span id="draftTurnBanner" class="text-[10px] sm:text-xs font-black text-cyan-300 uppercase tracking-wide">
+                                ⏳ LƯỢT NGHỆ NHÂN 1 CẤM TƯỚNG
+                            </span>
+                            <span id="draftTimerText" class="px-2 py-0.2 rounded bg-amber-500 text-stone-950 font-mono font-black text-xs sm:text-sm">
+                                15s
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Cấm của P2 (2 ô) + Nút thoát -->
+                    <div class="col-span-4 flex items-center justify-end gap-1.5">
+                        <div id="draftBanP2_0" class="draft-ban-slot w-9 h-9 sm:w-11 sm:h-11 flex items-center justify-center text-base sm:text-xl text-stone-500">?</div>
+                        <div id="draftBanP2_1" class="draft-ban-slot w-9 h-9 sm:w-11 sm:h-11 flex items-center justify-center text-base sm:text-xl text-stone-500">?</div>
+                        <span class="text-[10px] sm:text-xs font-black text-red-400 uppercase whitespace-nowrap hidden sm:inline">:Cấm P2 🚫</span>
+                        <button type="button" id="btnCancelCompetitiveDraft" class="ml-1 px-2 py-1 rounded bg-stone-800 hover:bg-red-800 border border-amber-500/40 text-[10px] font-bold text-amber-200 cursor-pointer" title="Rời sảnh Đấu Chuyên">
+                            ✖ Thoát
+                        </button>
+                    </div>
+                </div>
+
+                <!-- HÀNG GIỮA & DƯỚI: Khung Model Nghệ Nhân 1 (Trái) | Lưới 14 Thẻ Tướng (Giữa) | Khung Model Nghệ Nhân 2 (Phải) -->
+                <div class="grid grid-cols-12 gap-2 flex-1 my-1.5 items-stretch min-h-0">
+                    <!-- Khung hiển thị Model tướng Nghệ Nhân 1 -->
+                    <div class="col-span-3 lacquer-panel rounded-xl p-2 flex flex-col items-center justify-between border-2 border-amber-400/80 relative overflow-hidden">
+                        <div class="w-full flex items-center justify-between text-[10px] sm:text-xs font-black text-amber-300">
+                            <span>🎭 NGHỆ NHÂN 1</span>
+                            <span id="draftP1OrderBadge" class="px-1.5 py-0.5 rounded bg-amber-900/90 text-[9px] text-amber-200">CHỜ LƯỢT</span>
+                        </div>
+                        <canvas id="draftPreviewCanvasP1" width="160" height="170" class="w-full h-28 sm:h-36 object-contain"></canvas>
+                        <div class="text-center w-full">
+                            <div id="draftP1HeroName" class="font-traditional font-black text-xs sm:text-sm text-amber-200 uppercase truncate">Chưa Chọn</div>
+                            <div id="draftP1HistoryIcons" class="flex items-center justify-center gap-1 mt-1 text-xs min-h-[18px]"></div>
+                        </div>
+                    </div>
+
+                    <!-- Khoảng trống giữa màn hình: Lưới thẻ 14 tướng nhỏ gọn (bấm chuột hoặc chạm cảm ứng) -->
+                    <div class="col-span-6 bg-black/55 rounded-xl border border-amber-600/50 p-2 flex flex-col justify-between">
+                        <div class="flex items-center justify-between text-[10px] sm:text-xs text-amber-200/90 font-bold px-1">
+                            <span id="draftPhaseSubHint">🚫 Mỗi bên cấm 2 tướng (tổng 4 tướng bị khóa suốt loạt BO5)</span>
+                            <span class="text-amber-400">14 Tướng</span>
+                        </div>
+                        <div id="draftHeroGrid" class="grid grid-cols-7 gap-1 sm:gap-1.5 my-auto">
+                            <!-- 14 thẻ tướng được sinh tự động bằng JS -->
+                        </div>
+                        <div class="text-center text-[10px] text-amber-300/80">
+                            💡 Tướng bị cấm, đã dùng ở ván trước hoặc đối thủ vừa chọn sẽ tối màu & khóa lại
+                        </div>
+                    </div>
+
+                    <!-- Khung hiển thị Model tướng Nghệ Nhân 2 -->
+                    <div class="col-span-3 lacquer-panel rounded-xl p-2 flex flex-col items-center justify-between border-2 border-emerald-400/80 relative overflow-hidden">
+                        <div class="w-full flex items-center justify-between text-[10px] sm:text-xs font-black text-emerald-300">
+                            <span id="draftP2OrderBadge" class="px-1.5 py-0.5 rounded bg-emerald-900/90 text-[9px] text-emerald-200">CHỜ LƯỢT</span>
+                            <span>NGHỆ NHÂN 2 🎭</span>
+                        </div>
+                        <canvas id="draftPreviewCanvasP2" width="160" height="170" class="w-full h-28 sm:h-36 object-contain"></canvas>
+                        <div class="text-center w-full">
+                            <div id="draftP2HeroName" class="font-traditional font-black text-xs sm:text-sm text-emerald-200 uppercase truncate">Chưa Chọn</div>
+                            <div id="draftP2HistoryIcons" class="flex items-center justify-center gap-1 mt-1 text-xs min-h-[18px]"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
         <!-- CONTROLS & MECHANICS BAR (TOUCH + KEYBOARD GUIDE) -->
         <div id="bottomControlsPanel" class="w-full mt-2 grid grid-cols-1 lg:grid-cols-12 gap-2 items-center">
@@ -1940,11 +2079,11 @@
                 skinColor: '#fde047',
                 speed: 5.0,
                 weight: 1.15,
-                desc: 'C1 (5%). C2 Dấu Chân Rùa khóa C2-C4 trong 3s với địch ở sau lưng. C3 Nỏ Thần Liên Hoàn giữ phím để bắn liên hoàn (5%/tên). C4 Kết Liễu chém 1%, nếu địch đang Rối Rũ sẽ chết ngay lập tức!',
+                desc: 'C1 (5%). C2 Dấu Chân Rùa khóa C2-C4 trong 3s với địch ở sau lưng. C3 Nỏ Thần Liên Hoàn giữ phím để bắn liên hoàn (3%/tên, chỉ tăng căng dây bản thân). C4 Kết Liễu chém 1%, nếu địch đang Rối Rũ sẽ chết ngay lập tức!',
                 moves: {
                     light: 'C1: Đánh Thường (5% Máu)',
                     heavy: 'C2: Dấu Chân Rùa (Địch Sau Lưng Khóa C2-C4 3s)',
-                    spec1: 'C3: Nỏ Thần Liên Hoàn (Giữ Để Bắn Liên Hoàn • 5%)',
+                    spec1: 'C3: Nỏ Thần Liên Hoàn (Giữ Bắn Liên Hoàn • 3% • Tự Căng Dây)',
                     spec2: 'C4: Kết Liễu (1% • Giết Ngay Địch Đang Rối Rũ!)',
                     ult: 'Hạ Màn: Linh Quang Kim Quy Trấn Cổ Loa'
                 },
@@ -1990,7 +2129,7 @@
             heavy: 'C2: Sông Thủy Bạch Đằng (Hút Máu 100% trong 5s)',
             spec1: 'C3: Ngô Vương Uy (20 Đợt x 2% + Miễn Khống)',
             spec2: 'C4: Cọc Chông (5 Cọc Mọc Tuần Tự • 7%/Cọc)',
-            ult: 'Hạ Màn: Bạch Đằng Giang Đại Phá Nam Hán'
+            ult: 'Hạ Màn: Cọc Trông Cắm Nơi Bạch Đằng Giang'
         },
         curtainCallTitle: 'TIỀN NGÔ VƯƠNG - BÃI CỌC BẠCH ĐẰNG!'
     },
@@ -3378,7 +3517,7 @@ Bỗng dưng bạn bị xuyên vào đoạn phim trong vai của một người 
                         life: 145
                     });
                 } else if (c === 'an_duong_vuong') {
-                    // An Dương Vương C3: Nỏ Thần Liên Hoàn -> Bắn tên nỏ (5%), giữ để bắn liên hoàn, căng dây cao hơn C1 một chút (9 vs 7)
+                    // An Dương Vương C3: Nỏ Thần Liên Hoàn -> Bắn tên nỏ (3%), chỉ gây căng dây cho bản thân, không gây căng dây cho đối thủ
                     this.stateTimer = 14;
                     this.totalAttackFrames = 14;
                     this.addTension(9);
@@ -3391,7 +3530,8 @@ Bỗng dưng bạn bị xuyên vào đoạn phim trong vai của một người 
                         vx: this.facing * 16.5,
                         vy: 0,
                         radius: 10,
-                        damage: 5,
+                        damage: 3,
+                        noTargetTension: true,
                         color: '#facc15',
                         life: 70
                     });
@@ -4251,8 +4391,14 @@ Bỗng dưng bạn bị xuyên vào đoạn phim trong vai của một người 
                     this.storyState.activeChapterId = null;
                     this.selectedStage = document.getElementById('stageSelect').value;
                     this.aiMode = document.getElementById('aiModeSelect').value;
-                    if (!this.isCharUnlocked(this.selectedP1)) this.selectedP1 = 'chu_teu';
-                    if (this.aiMode === 'p2_human' && !this.isCharUnlocked(this.selectedP2)) this.selectedP2 = 'chu_teu';
+                    if (this.aiMode === 'p2_human' && window.CompetitiveDraft && window.CompetitiveDraft.localFormat === 'pro' && !window.CompetitiveDraft.active) {
+                        window.CompetitiveDraft.startSeries(false);
+                        return;
+                    }
+                    if (!(window.CompetitiveDraft && window.CompetitiveDraft.active)) {
+                        if (!this.isCharUnlocked(this.selectedP1)) this.selectedP1 = 'chu_teu';
+                        if (this.aiMode === 'p2_human' && !this.isCharUnlocked(this.selectedP2)) this.selectedP2 = 'chu_teu';
+                    }
                 }
                 if (this.aiMode === 'online') {
                     document.getElementById('modeModal').classList.add('hidden');
@@ -4454,6 +4600,13 @@ Bỗng dưng bạn bị xuyên vào đoạn phim trong vai của một người 
                     : (this.aiMode === 'online'
                         ? (playerWon ? '🎉 Chúc mừng! Bạn đã đánh bại đối thủ trực tuyến!' : '💪 Đối thủ đã giành chiến thắng! Nhấn Đấu Lại để phục thù ngay.')
                         : `${winner.config.name} (${winner.config.title}) đã làm chủ Thủy Đình!`);
+                const rematchBtn = document.getElementById('btnRematch');
+                if (window.CompetitiveDraft && window.CompetitiveDraft.active) {
+                    if (rematchBtn) rematchBtn.classList.add('hidden');
+                    window.CompetitiveDraft.handleRoundFinished(winner.isP1);
+                } else {
+                    if (rematchBtn) rematchBtn.classList.remove('hidden');
+                }
             }
             triggerStageHazard(forcedType = null, fromRemoteSync = false) {
                 const types = ['dragon_fire', 'tsunami', 'golden_turtle'];
@@ -5180,14 +5333,18 @@ Bỗng dưng bạn bị xuyên vào đoạn phim trong vai của một người 
                         }
                         if (isTouching) {
                             if (target.state === 'block') {
-                                target.addTension(p.kind === 'crossbow_bolt' ? 7 : 14);
+                                if (!p.noTargetTension) {
+                                    target.addTension(p.kind === 'crossbow_bolt' ? 7 : 14);
+                                }
                                 audio.playWoodClack(420, false);
                                 this.spawnFloatingText(target.x, target.y - 90, 'ĐỠ ĐÒN!', '#bae6fd', 14);
                             } else {
                                 const dealt = target.receiveDamage(p.damage, p.owner);
                                 if (dealt > 0) {
                                     p.owner.gainFury(p.kind === 'crossbow_bolt' ? 6 : 16);
-                                    target.addTension(p.kind === 'crossbow_bolt' ? 6 : 12);
+                                    if (!p.noTargetTension) {
+                                        target.addTension(p.kind === 'crossbow_bolt' ? 6 : 12);
+                                    }
                                     if (p.stunFrames > 0) {
                                         target.applyStun(p.stunFrames, p.kind === 'earth_boulder' ? '⛰️ BỐC NÚI CHOÁNG!' : '💫 CHOÁNG!');
                                     }
@@ -7785,7 +7942,9 @@ if (f.charKey === 'hai_ba_trung' && f.trungForm === 'trung_nhi') {
                     case 'ACTION':
                     case 'HAZARD':
                     case 'MATCH_END':
-                    case 'REMATCH': {
+                    case 'REMATCH':
+                    case 'DRAFT_INIT':
+                    case 'DRAFT_ACTION': {
                         post({ type: 'SIM_RELAY', payload });
                         break;
                     }
@@ -8015,7 +8174,24 @@ if (f.charKey === 'hai_ba_trung' && f.trungForm === 'trung_nhi') {
                         this.lastSentAction = '';
                         this.setWaitingView(false);
                         this.showFeedback('');
-                        game.startOnlineMatch(room, this.currentRole);
+                        const isProOnline = (window.CompetitiveDraft && window.CompetitiveDraft.onlineFormat === 'pro') || room.format === 'pro';
+                        if (isProOnline && window.CompetitiveDraft) {
+                            window.CompetitiveDraft.startSeries(true);
+                        } else {
+                            game.startOnlineMatch(room, this.currentRole);
+                        }
+                        break;
+                    }
+                    case 'DRAFT_INIT': {
+                        if (window.CompetitiveDraft && msg.role !== this.currentRole) {
+                            window.CompetitiveDraft.applyRemoteInit(msg);
+                        }
+                        break;
+                    }
+                    case 'DRAFT_ACTION': {
+                        if (window.CompetitiveDraft && msg.role !== this.currentRole) {
+                            window.CompetitiveDraft.selectHero(msg.heroId, true);
+                        }
                         break;
                     }
                     case 'STATE_UPDATE':
@@ -8364,6 +8540,414 @@ if (f.charKey === 'hai_ba_trung' && f.trungForm === 'trung_nhi') {
             const isCollapsed = row.classList.toggle('collapsed');
             if (btn) btn.innerHTML = isCollapsed ? '&gt;' : '&lt;';
         }
+
+        // ====================================================================
+        // QUẢN LÝ CHẾ ĐỘ ĐẤU CHUYÊN CẤM / CHỌN (BO5 - CHẠM 3)
+        // ====================================================================
+        class CompetitiveDraftManager {
+            constructor() {
+                this.active = false;
+                this.isOnline = false;
+                this.localFormat = 'normal';  // 'normal' | 'pro'
+                this.onlineFormat = 'normal'; // 'normal' | 'pro'
+                this.round = 1;
+                this.scoreP1 = 0;
+                this.scoreP2 = 0;
+                this.phase = 'ban'; // 'ban' | 'pick'
+                this.turnQueue = [];
+                this.turnIndex = 0;
+                this.timer = 15;
+                this.timerId = null;
+
+                this.bannedP1 = []; // 2 tướng P1 cấm
+                this.bannedP2 = []; // 2 tướng P2 cấm
+                this.usedP1 = [];   // Các tướng P1 đã chọn qua các ván (tối đa 5)
+                this.usedP2 = [];   // Các tướng P2 đã chọn qua các ván (tối đa 5)
+                this.currentPickP1 = null;
+                this.currentPickP2 = null;
+
+                this.bindFormatButtons();
+            }
+
+            bindFormatButtons() {
+                const aiSelect = document.getElementById('aiModeSelect');
+                const localBox = document.getElementById('local2PFormatBox');
+                const syncLocalBox = () => {
+                    if (aiSelect && localBox) {
+                        localBox.classList.toggle('hidden', aiSelect.value !== 'p2_human');
+                    }
+                };
+                if (aiSelect && localBox) {
+                    aiSelect.addEventListener('change', syncLocalBox);
+                    syncLocalBox();
+                }
+
+                const modeBtn = document.getElementById('btnLobbyMode');
+                if (modeBtn) modeBtn.addEventListener('click', syncLocalBox);
+                const quickModeBtn = document.getElementById('btnQuickModeToggle');
+                if (quickModeBtn) quickModeBtn.addEventListener('click', syncLocalBox);
+
+                document.querySelectorAll('.btn-2p-format').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        this.localFormat = btn.getAttribute('data-format');
+                        document.querySelectorAll('.btn-2p-format').forEach(b => {
+                            const active = b === btn;
+                            b.className = active
+                                ? 'btn-2p-format py-1.5 px-2 rounded-lg font-black text-xs bg-amber-500 text-stone-950 border border-yellow-200 cursor-pointer'
+                                : 'btn-2p-format py-1.5 px-2 rounded-lg font-black text-xs bg-stone-900 text-amber-200 border border-amber-500/50 cursor-pointer';
+                        });
+                    });
+                });
+
+                const btnOnNorm = document.getElementById('btnOnlineFormatNormal');
+                const btnOnPro = document.getElementById('btnOnlineFormatPro');
+                if (btnOnNorm && btnOnPro) {
+                    btnOnNorm.addEventListener('click', () => {
+                        this.onlineFormat = 'normal';
+                        btnOnNorm.className = 'px-2.5 py-1 rounded text-[11px] font-black bg-indigo-600 text-white cursor-pointer';
+                        btnOnPro.className = 'px-2.5 py-1 rounded text-[11px] font-black text-indigo-200 hover:bg-indigo-900/60 cursor-pointer';
+                    });
+                    btnOnPro.addEventListener('click', () => {
+                        this.onlineFormat = 'pro';
+                        btnOnPro.className = 'px-2.5 py-1 rounded text-[11px] font-black bg-amber-500 text-stone-950 cursor-pointer';
+                        btnOnNorm.className = 'px-2.5 py-1 rounded text-[11px] font-black text-indigo-200 hover:bg-indigo-900/60 cursor-pointer';
+                    });
+                }
+
+                const btnCancel = document.getElementById('btnCancelCompetitiveDraft');
+                if (btnCancel) {
+                    btnCancel.addEventListener('click', () => this.abortDraft());
+                }
+            }
+
+            startSeries(isOnline = false) {
+                this.active = true;
+                this.isOnline = isOnline;
+                this.round = 1;
+                this.scoreP1 = 0;
+                this.scoreP2 = 0;
+                this.bannedP1 = [];
+                this.bannedP2 = [];
+                this.usedP1 = [];
+                this.usedP2 = [];
+                this.currentPickP1 = null;
+                this.currentPickP2 = null;
+
+                // Random ngẫu nhiên bên cấm trước, sau đó luân phiên 2 lượt cấm mỗi bên (tổng 4 lượt cấm)
+                const firstBanner = Math.random() < 0.5 ? 'p1' : 'p2';
+                const secondBanner = firstBanner === 'p1' ? 'p2' : 'p1';
+                this.phase = 'ban';
+                this.turnQueue = [firstBanner, secondBanner, firstBanner, secondBanner];
+                this.turnIndex = 0;
+
+                if (this.isOnline && window.OnlineBridge && window.OnlineBridge.currentRole === 'host') {
+                    window.OnlineBridge.sendRaw({
+                        type: 'DRAFT_INIT',
+                        code: window.OnlineBridge.currentRoomCode,
+                        role: 'host',
+                        phase: 'ban',
+                        round: 1,
+                        turnQueue: this.turnQueue
+                    });
+                }
+
+                document.getElementById('lobbyOverlay').classList.add('hidden');
+                document.getElementById('modeModal').classList.add('hidden');
+                document.getElementById('onlineModal').classList.add('hidden');
+                document.getElementById('victoryModal').classList.add('hidden');
+                document.getElementById('competitiveDraftModal').classList.remove('hidden');
+
+                this.renderDraftUI();
+                this.startTurnTimer();
+            }
+
+            applyRemoteInit(msg) {
+                this.active = true;
+                this.isOnline = true;
+                if (msg.round) this.round = msg.round;
+                if (msg.phase) this.phase = msg.phase;
+                if (Array.isArray(msg.turnQueue)) this.turnQueue = msg.turnQueue;
+                this.turnIndex = 0;
+                if (this.phase === 'pick') {
+                    this.currentPickP1 = null;
+                    this.currentPickP2 = null;
+                }
+                document.getElementById('lobbyOverlay').classList.add('hidden');
+                document.getElementById('modeModal').classList.add('hidden');
+                document.getElementById('onlineModal').classList.add('hidden');
+                document.getElementById('victoryModal').classList.add('hidden');
+                document.getElementById('inGameHud').classList.add('hidden');
+                document.getElementById('competitiveDraftModal').classList.remove('hidden');
+                this.renderDraftUI();
+                this.startTurnTimer();
+            }
+
+            startNextPickRound() {
+                this.currentPickP1 = null;
+                this.currentPickP2 = null;
+                this.phase = 'pick';
+
+                // Mỗi ván random ngẫu nhiên người được chọn tướng trước để công bằng
+                const firstPicker = Math.random() < 0.5 ? 'p1' : 'p2';
+                const secondPicker = firstPicker === 'p1' ? 'p2' : 'p1';
+                this.turnQueue = [firstPicker, secondPicker];
+                this.turnIndex = 0;
+
+                if (this.isOnline && window.OnlineBridge && window.OnlineBridge.currentRole === 'host') {
+                    window.OnlineBridge.sendRaw({
+                        type: 'DRAFT_INIT',
+                        code: window.OnlineBridge.currentRoomCode,
+                        role: 'host',
+                        phase: 'pick',
+                        round: this.round,
+                        turnQueue: this.turnQueue
+                    });
+                }
+
+                document.getElementById('victoryModal').classList.add('hidden');
+                document.getElementById('inGameHud').classList.add('hidden');
+                document.getElementById('competitiveDraftModal').classList.remove('hidden');
+
+                this.renderDraftUI();
+                this.startTurnTimer();
+            }
+
+            getCurrentTurnSlot() {
+                return this.turnQueue[this.turnIndex] || 'p1';
+            }
+
+            canLocalControlCurrentTurn() {
+                if (!this.isOnline) return true; // 2P chung máy: cả 2 bấm chuột / chạm cảm ứng trực tiếp
+                const mySlot = (window.OnlineBridge && window.OnlineBridge.currentRole === 'guest') ? 'p2' : 'p1';
+                return this.getCurrentTurnSlot() === mySlot;
+            }
+
+            isHeroUnavailable(heroId) {
+                if (this.bannedP1.includes(heroId) || this.bannedP2.includes(heroId)) return 'BỊ CẤM';
+                if (this.usedP1.includes(heroId) || this.usedP2.includes(heroId)) return 'ĐÃ DÙNG';
+                if (this.currentPickP1 === heroId || this.currentPickP2 === heroId) return 'ĐÃ CHỌN';
+                return null;
+            }
+
+            startTurnTimer() {
+                this.stopTurnTimer();
+                this.timer = 15;
+                this.updateTimerBadge();
+                this.timerId = setInterval(() => {
+                    if (!this.active) {
+                        this.stopTurnTimer();
+                        return;
+                    }
+                    this.timer--;
+                    this.updateTimerBadge();
+                    if (this.timer <= 0) {
+                        this.stopTurnTimer();
+                        if (this.canLocalControlCurrentTurn()) {
+                            const available = Object.keys(ROSTER).filter(id => !this.isHeroUnavailable(id));
+                            if (available.length > 0) {
+                                const randomHero = available[Math.floor(Math.random() * available.length)];
+                                this.selectHero(randomHero, false);
+                            }
+                        }
+                    }
+                }, 1000);
+            }
+
+            stopTurnTimer() {
+                if (this.timerId) {
+                    clearInterval(this.timerId);
+                    this.timerId = null;
+                }
+            }
+
+            updateTimerBadge() {
+                const el = document.getElementById('draftTimerText');
+                if (!el) return;
+                el.textContent = `${Math.max(0, this.timer)}s`;
+                el.className = this.timer <= 5
+                    ? 'px-2 py-0.2 rounded bg-red-600 text-white font-mono font-black text-xs sm:text-sm animate-pulse'
+                    : 'px-2 py-0.2 rounded bg-amber-500 text-stone-950 font-mono font-black text-xs sm:text-sm';
+            }
+
+            selectHero(heroId, fromRemote = false) {
+                if (!this.active || this.isHeroUnavailable(heroId)) return;
+                if (!fromRemote && !this.canLocalControlCurrentTurn()) return;
+
+                const slot = this.getCurrentTurnSlot();
+                if (typeof audio !== 'undefined' && audio) {
+                    audio.playWoodClack(this.phase === 'ban' ? 320 : 620, true);
+                }
+
+                if (!fromRemote && this.isOnline && window.OnlineBridge) {
+                    window.OnlineBridge.sendRaw({
+                        type: 'DRAFT_ACTION',
+                        code: window.OnlineBridge.currentRoomCode,
+                        role: window.OnlineBridge.currentRole,
+                        heroId
+                    });
+                }
+
+                if (this.phase === 'ban') {
+                    if (slot === 'p1') this.bannedP1.push(heroId);
+                    else this.bannedP2.push(heroId);
+                    this.turnIndex++;
+                    if (this.turnIndex >= this.turnQueue.length) {
+                        this.startNextPickRound();
+                        return;
+                    }
+                } else if (this.phase === 'pick') {
+                    if (slot === 'p1') {
+                        this.currentPickP1 = heroId;
+                        this.usedP1.push(heroId);
+                    } else {
+                        this.currentPickP2 = heroId;
+                        this.usedP2.push(heroId);
+                    }
+                    this.turnIndex++;
+                    if (this.turnIndex >= this.turnQueue.length) {
+                        this.stopTurnTimer();
+                        this.renderDraftUI();
+                        setTimeout(() => this.launchDraftBattle(), 750);
+                        return;
+                    }
+                }
+
+                this.renderDraftUI();
+                this.startTurnTimer();
+            }
+
+            launchDraftBattle() {
+                document.getElementById('competitiveDraftModal').classList.add('hidden');
+                game.selectedP1 = this.currentPickP1 || 'chu_teu';
+                game.selectedP2 = this.currentPickP2 || 'than_long';
+                if (this.isOnline && window.OnlineBridge) {
+                    game.startOnlineMatch({
+                        code: window.OnlineBridge.currentRoomCode,
+                        hostChar: game.selectedP1,
+                        guestChar: game.selectedP2,
+                        stage: game.selectedStage
+                    }, window.OnlineBridge.currentRole);
+                } else {
+                    game.aiMode = 'p2_human';
+                    game.startMatch(false);
+                }
+                document.getElementById('stageSubText').textContent =
+                    `🏆 Đấu Chuyên Ván ${this.round}/5 • Tỉ số ${this.scoreP1} - ${this.scoreP2}`;
+            }
+
+            handleRoundFinished(winnerIsP1) {
+                if (!this.active) return false;
+                if (winnerIsP1) this.scoreP1++;
+                else this.scoreP2++;
+
+                // Chạm 3 điểm trước -> Thắng chung cuộc loạt BO5
+                if (this.scoreP1 >= 3 || this.scoreP2 >= 3 || this.round >= 5) {
+                    const champ = this.scoreP1 > this.scoreP2 ? 'NGHỆ NHÂN 1 (P1)' : 'NGHỆ NHÂN 2 (P2)';
+                    document.getElementById('victoryBadge').textContent = '🏆 KẾT QUẢ CHUNG CUỘC ĐẤU CHUYÊN (BO5) 🏆';
+                    document.getElementById('victoryTitle').textContent = `${champ} VÔ ĐỊCH (${this.scoreP1} - ${this.scoreP2})!`;
+                    document.getElementById('victorySub').textContent =
+                        `Tổng cộng ${this.usedP1.length + this.usedP2.length} tướng đã tham chiến sau ${this.round} ván đấu!`;
+                    this.active = false;
+                    this.stopTurnTimer();
+                    return true;
+                }
+
+                // Chưa đủ 3 điểm -> Sang ván tiếp theo sau 2.2 giây
+                this.round++;
+                document.getElementById('victoryBadge').textContent = `🏆 TỈ SỐ ĐẤU CHUYÊN: P1 ${this.scoreP1} - ${this.scoreP2} P2`;
+                document.getElementById('victorySub').textContent = `Chuẩn bị mở Sảnh Chọn Tướng Ván ${this.round}/5 (tướng đã dùng sẽ bị khóa)...`;
+                setTimeout(() => {
+                    if (this.active) this.startNextPickRound();
+                }, 2200);
+                return true;
+            }
+
+            abortDraft() {
+                this.active = false;
+                this.stopTurnTimer();
+                document.getElementById('competitiveDraftModal').classList.add('hidden');
+                document.getElementById('lobbyOverlay').classList.remove('hidden');
+            }
+
+            renderModelPreview(canvasId, heroId, facing) {
+                const cvs = document.getElementById(canvasId);
+                if (!cvs) return;
+                const ctx = cvs.getContext('2d');
+                ctx.clearRect(0, 0, cvs.width, cvs.height);
+                if (!heroId || !ROSTER[heroId]) {
+                    ctx.fillStyle = 'rgba(251, 191, 36, 0.25)';
+                    ctx.font = 'bold 42px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('?', cvs.width / 2, cvs.height / 2 + 14);
+                    return;
+                }
+                const dummy = new PuppetFighter(heroId, facing === 1, cvs.width / 2);
+                dummy.y = cvs.height - 24;
+                dummy.facing = facing;
+                game.drawFighter(ctx, dummy);
+            }
+
+            renderDraftUI() {
+                const slot = this.getCurrentTurnSlot();
+                const isBan = this.phase === 'ban';
+                const turnName = slot === 'p1' ? 'NGHỆ NHÂN 1 (P1)' : 'NGHỆ NHÂN 2 (P2)';
+
+                document.getElementById('draftScoreP1').textContent = this.scoreP1;
+                document.getElementById('draftScoreP2').textContent = this.scoreP2;
+                document.getElementById('draftRoundLabel').textContent = `VÁN ${this.round} / 5 (CHẠM 3)`;
+                document.getElementById('draftTurnBanner').textContent = isBan
+                    ? `🚫 LƯỢT ${turnName} CẤM TƯỚNG`
+                    : `⚔️ LƯỢT ${turnName} CHỌN TƯỚNG`;
+                document.getElementById('draftPhaseSubHint').textContent = isBan
+                    ? `🚫 Giai đoạn Cấm (${this.turnIndex + 1}/4): Cấm 2 tướng mỗi bên (tổng 4 tướng)`
+                    : `⚔️ Ván ${this.round}: Người chọn sau không được trùng tướng đối thủ & các ván trước`;
+
+                document.getElementById('draftP1OrderBadge').textContent = slot === 'p1' ? (isBan ? 'ĐANG CẤM' : 'ĐANG CHỌN') : 'CHỜ LƯỢT';
+                document.getElementById('draftP2OrderBadge').textContent = slot === 'p2' ? (isBan ? 'ĐANG CẤM' : 'ĐANG CHỌN') : 'CHỜ LƯỢT';
+
+                // 4 ô cấm phía trên
+                [0, 1].forEach(i => {
+                    const b1 = document.getElementById(`draftBanP1_${i}`);
+                    const b2 = document.getElementById(`draftBanP2_${i}`);
+                    const h1 = this.bannedP1[i] && ROSTER[this.bannedP1[i]];
+                    const h2 = this.bannedP2[i] && ROSTER[this.bannedP2[i]];
+                    b1.textContent = h1 ? h1.icon : '?';
+                    b1.classList.toggle('filled', Boolean(h1));
+                    b2.textContent = h2 ? h2.icon : '?';
+                    b2.classList.toggle('filled', Boolean(h2));
+                });
+
+                // 2 khung Model tướng Nghệ Nhân phía dưới
+                const p1Hero = this.currentPickP1 && ROSTER[this.currentPickP1];
+                const p2Hero = this.currentPickP2 && ROSTER[this.currentPickP2];
+                document.getElementById('draftP1HeroName').textContent = p1Hero ? p1Hero.name : 'Chưa Chọn';
+                document.getElementById('draftP2HeroName').textContent = p2Hero ? p2Hero.name : 'Chưa Chọn';
+                document.getElementById('draftP1HistoryIcons').textContent = this.usedP1.map(id => ROSTER[id]?.icon || '').join(' ');
+                document.getElementById('draftP2HistoryIcons').textContent = this.usedP2.map(id => ROSTER[id]?.icon || '').join(' ');
+                this.renderModelPreview('draftPreviewCanvasP1', this.currentPickP1, 1);
+                this.renderModelPreview('draftPreviewCanvasP2', this.currentPickP2, -1);
+
+                // Lưới 14 thẻ tướng ở khoảng trống giữa màn hình
+                const grid = document.getElementById('draftHeroGrid');
+                grid.innerHTML = '';
+                Object.values(ROSTER).forEach(hero => {
+                    const reason = this.isHeroUnavailable(hero.id);
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = `draft-card-item p-1 flex flex-col items-center justify-center text-center cursor-pointer ${reason ? 'draft-disabled' : ''}`;
+                    btn.innerHTML = `
+                        <span class="text-base sm:text-xl leading-none">${hero.icon}</span>
+                        <span class="text-[8px] sm:text-[9px] font-black text-amber-100 truncate w-full mt-0.5">${hero.name}</span>
+                        ${reason ? `<span class="text-[7px] font-black text-red-400 uppercase">${reason}</span>` : ''}
+                    `;
+                    if (!reason) {
+                        btn.addEventListener('click', () => this.selectHero(hero.id, false));
+                    }
+                    grid.appendChild(btn);
+                });
+            }
+        }
+        window.CompetitiveDraft = new CompetitiveDraftManager();
     </script>
     <div class="device-select-overlay" id="mobileDeviceModal">
       <div class="device-select-box">
