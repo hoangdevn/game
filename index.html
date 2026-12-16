@@ -4415,12 +4415,12 @@ Bỗng dưng bạn bị xuyên vào đoạn phim trong vai của một người 
                     ? `📜 ${activeCh.title}`
                     : ('Sân: ' + STAGES[this.selectedStage].name);
                 const badgeLabels = {
-                    ai_very_easy: 'MÁY (RẤT DỄ ⭐)',
-                    ai_easy: activeCh ? 'BOSS CỐT TRUYỆN' : 'MÁY (DỄ ⭐⭐)',
-                    ai_normal: activeCh ? 'BOSS CỐT TRUYỆN' : 'MÁY (CHUẨN)',
-                    p2_human: 'P2 (NGƯỜI 2)',
-                    dummy: 'BÙ NHÌN TẬP'
-                };
+    ai_very_easy: 'P2 • MÁY (RẤT DỄ ⭐)',
+    ai_easy: activeCh ? 'P2 • BOSS CỐT TRUYỆN' : 'P2 • MÁY (DỄ ⭐⭐)',
+    ai_normal: activeCh ? 'P2 • BOSS CỐT TRUYỆN' : 'P2 • MÁY (CHUẨN)',
+    p2_human: 'P2 (NGƯỜI 2)',
+    dummy: 'P2 • BÙ NHÌN TẬP'
+};
                 document.getElementById('p2Badge').textContent = badgeLabels[this.aiMode] || 'MÁY (AI)';
                 this.keys = {};
                 this.virtualActions = { p1: {}, p2: {} };
@@ -4527,33 +4527,50 @@ Bỗng dưng bạn bị xuyên vào đoạn phim trong vai của một người 
                 }
             }
             endMatch(winner, isCurtainCall = false, fromRemoteSync = false) {
-                if (this.aiMode === 'online' && this.online.role === 'guest' && !fromRemoteSync) return;
-                if (this.aiMode === 'online' && this.online.role === 'host' && !fromRemoteSync && window.OnlineBridge) {
-                    window.OnlineBridge.broadcastWinner(winner.isP1 ? 'p1' : 'p2', isCurtainCall);
-                }
-                this.matchActive = false;
-                this.updateMobileModeUI();
-                audio.playGong();
-                const modal = document.getElementById('victoryModal');
-                modal.classList.remove('hidden');
-                const nextBtn = document.getElementById('btnNextStage');
-                const nextStoryBtn = document.getElementById('btnNextStoryChapter');
-                const unlockBox = document.getElementById('storyUnlockBanner');
-                nextBtn.classList.add('hidden');
-                nextStoryBtn.classList.add('hidden');
-                unlockBox.classList.add('hidden');
-                const playerWon = this.aiMode === 'online'
-                    ? (this.online.role === 'host' ? winner.isP1 : !winner.isP1)
-                    : winner.isP1;
-                // XỬ LÝ THẮNG TRẬN CHẾ ĐỘ CỐT TRUYỆN & MỞ KHÓA NHÂN VẬT
-                if (this.storyState.activeChapterId) {
-                    const ch = STORY_CHAPTERS.find(c => c.id === this.storyState.activeChapterId);
-                    if (ch && playerWon) {
-                        if (!this.completedChapters.includes(ch.id)) {
-                            this.completedChapters.push(ch.id);
-                            this.saveCompletedChapters();
-                        }
-                        const newlyUnlocked = this.unlockCharacters(ch.unlocks);
+    if (this.aiMode === 'online' && this.online.role === 'guest' && !fromRemoteSync) return;
+    if (this.aiMode === 'online' && this.online.role === 'host' && !fromRemoteSync && window.OnlineBridge) {
+        window.OnlineBridge.broadcastWinner(winner.isP1 ? 'p1' : 'p2', isCurtainCall);
+    }
+    this.matchActive = false;
+    this.updateMobileModeUI();
+    audio.playGong();
+    const modal = document.getElementById('victoryModal');
+    modal.classList.remove('hidden');
+    const nextBtn = document.getElementById('btnNextStage');
+    const nextStoryBtn = document.getElementById('btnNextStoryChapter');
+    const unlockBox = document.getElementById('storyUnlockBanner');
+    nextBtn.classList.add('hidden');
+    nextStoryBtn.classList.add('hidden');
+    unlockBox.classList.add('hidden');
+
+    const playerWon = this.aiMode === 'online'
+        ? (this.online.role === 'host' ? winner.isP1 : !winner.isP1)
+        : winner.isP1;
+
+    // Xác định nhãn phe chiến thắng (P1 hoặc P2 / P2 - MÁY) để tránh nhầm khi trùng tướng
+    const isAiOpponent = ['ai_very_easy', 'ai_easy', 'ai_normal'].includes(this.aiMode) || Boolean(this.storyState.activeChapterId);
+    let winnerSideTag = 'P1';
+    if (winner.isP1) {
+        winnerSideTag = (this.aiMode === 'online' && this.online.role === 'host') ? 'P1 - BẠN' : 'P1';
+    } else if (this.aiMode === 'dummy') {
+        winnerSideTag = 'P2 - BÙ NHÌN';
+    } else if (isAiOpponent) {
+        winnerSideTag = 'P2 - MÁY';
+    } else if (this.aiMode === 'online' && this.online.role === 'guest') {
+        winnerSideTag = 'P2 - BẠN';
+    } else {
+        winnerSideTag = 'P2';
+    }
+
+    // XỬ LÝ THẮNG TRẬN CHẾ ĐỘ CỐT TRUYỆN & MỞ KHÓA NHÂN VẬT
+    if (this.storyState.activeChapterId) {
+        const ch = STORY_CHAPTERS.find(c => c.id === this.storyState.activeChapterId);
+        if (ch && playerWon) {
+            if (!this.completedChapters.includes(ch.id)) {
+                this.completedChapters.push(ch.id);
+                this.saveCompletedChapters();
+            }
+            const newlyUnlocked = this.unlockCharacters(ch.unlocks);
             if (newlyUnlocked.length > 0) {
                 unlockBox.classList.remove('hidden');
                 unlockBox.innerHTML = `🔓 ĐÃ MỞ KHÓA NHÂN VẬT MỚI: <span class="text-white">${newlyUnlocked.join(', ')}</span>!`;
@@ -4561,7 +4578,6 @@ Bỗng dưng bạn bị xuyên vào đoạn phim trong vai của một người 
                 unlockBox.classList.remove('hidden');
                 unlockBox.innerHTML = `🏆 Bạn đã hoàn thành xuất sắc <b>${ch.title}</b>!`;
             }
-            // Mở khóa Avatar Chim Lạc khi hoàn thành Chương 12
             if (ch.unlockAvatar && !this.unlockedAvatars.includes(ch.unlockAvatar)) {
                 this.unlockedAvatars.push(ch.unlockAvatar);
                 this.saveUnlockedAvatars();
@@ -4573,42 +4589,48 @@ Bỗng dưng bạn bị xuyên vào đoạn phim trong vai của một người 
             nextStoryBtn.textContent = ch.id < STORY_CHAPTERS.length
                 ? `📜 Sang Chương ${ch.id + 1} →`
                 : '🏆 Về Bảng Cốt Truyện (Hoàn Thành 4000 Năm!)';
-                        
-                    }
-                    document.getElementById('victoryBadge').textContent = playerWon
-                        ? `📜 HOÀN THÀNH ${ch ? ch.title.toUpperCase() : 'CỐT TRUYỆN'} 📜`
-                        : '💔 THẤT BẠI TRONG DÒNG LỊCH SỬ';
-                    document.getElementById('victoryTitle').textContent = `${winner.config.name.toUpperCase()} ĐẮC THẮNG!`;
-                    document.getElementById('victorySub').textContent = playerWon
-                        ? 'Ma khí đã bị đẩy lùi! Hãy tiếp tục hành trình Chiến Binh Thời Gian.'
-                        : 'Đừng nản chí! Hãy nhấn Đấu Lại Màn Này để chinh phục thử thách.';
-                    this.updateControlUI();
-                    return;
-                }
-                // Chế độ Tự do / Online
-                if (this.aiMode !== 'online' && playerWon && this.currentCampaignIdx !== null && this.currentCampaignIdx < BEGINNER_STAGES.length - 1) {
-                    const nextSt = BEGINNER_STAGES[this.currentCampaignIdx + 1];
-                    nextBtn.classList.remove('hidden');
-                    nextBtn.textContent = `⏭️ Qua ${nextSt.title} ➔`;
-                }
-                document.getElementById('victoryBadge').textContent = isCurtainCall
-                    ? '🔥 TUYỆT KỸ HẠ MÀN HOÀN HẢO 🔥'
-                    : (this.aiMode === 'online' ? '🌐 KẾT QUẢ ĐỐI KHÁNG ONLINE 🌐' : '🥁 TRẬN ĐẤU KẾT THÚC 🥁');
-                document.getElementById('victoryTitle').textContent = `${winner.config.name.toUpperCase()} ĐẮC THẮNG!`;
-                document.getElementById('victorySub').textContent = isCurtainCall
-                    ? `Nghệ nhân sau bức mành tre đã hạ màn kết liễu đối thủ bằng "${winner.config.curtainCallTitle}"`
-                    : (this.aiMode === 'online'
-                        ? (playerWon ? '🎉 Chúc mừng! Bạn đã đánh bại đối thủ trực tuyến!' : '💪 Đối thủ đã giành chiến thắng! Nhấn Đấu Lại để phục thù ngay.')
-                        : `${winner.config.name} (${winner.config.title}) đã làm chủ Thủy Đình!`);
-                const rematchBtn = document.getElementById('btnRematch');
-                if (window.CompetitiveDraft && window.CompetitiveDraft.active) {
-                    if (rematchBtn) rematchBtn.classList.add('hidden');
-                    window.CompetitiveDraft.handleRoundFinished(winner.isP1);
-                } else {
-                    if (rematchBtn) rematchBtn.classList.remove('hidden');
-                }
-            }
-            triggerStageHazard(forcedType = null, fromRemoteSync = false) {
+        }
+        document.getElementById('victoryBadge').textContent = playerWon
+            ? `📜 HOÀN THÀNH ${ch ? ch.title.toUpperCase() : 'CỐT TRUYỆN'} 📜`
+            : '💔 THẤT BẠI TRONG DÒNG LỊCH SỬ';
+        document.getElementById('victoryTitle').textContent = `[${winnerSideTag}] ${winner.config.name.toUpperCase()} ĐẮC THẮNG!`;
+        document.getElementById('victorySub').textContent = playerWon
+            ? 'Ma khí đã bị đẩy lùi! Hãy tiếp tục hành trình Chiến Binh Thời Gian.'
+            : 'Đừng nản chí! Hãy nhấn Đấu Lại Màn Này để chinh phục thử thách.';
+        this.updateControlUI();
+        return;
+    }
+
+    // Chế độ Tự do / Đấu với Máy / 2 Người / Online
+    if (this.aiMode !== 'online' && playerWon && this.currentCampaignIdx !== null && this.currentCampaignIdx < BEGINNER_STAGES.length - 1) {
+        const nextSt = BEGINNER_STAGES[this.currentCampaignIdx + 1];
+        nextBtn.classList.remove('hidden');
+        nextBtn.textContent = `⏭️ Qua ${nextSt.title} ➔`;
+    }
+    document.getElementById('victoryBadge').textContent = isCurtainCall
+        ? '🔥 TUYỆT KỸ HẠ MÀN HOÀN HẢO 🔥'
+        : (this.aiMode === 'online' ? '🌐 KẾT QUẢ ĐỐI KHÁNG ONLINE 🌐' : '🥁 TRẬN ĐẤU KẾT THÚC 🥁');
+    document.getElementById('victoryTitle').textContent = `[${winnerSideTag}] ${winner.config.name.toUpperCase()} ĐẮC THẮNG!`;
+
+    const winnerOwnerDesc = winner.isP1
+        ? `Người chơi 1 (P1 - ${winner.config.name})`
+        : (isAiOpponent ? `Máy (P2 - ${winner.config.name})` : `Người chơi 2 (P2 - ${winner.config.name})`);
+
+    document.getElementById('victorySub').textContent = isCurtainCall
+        ? `${winnerOwnerDesc} đã hạ màn kết liễu đối thủ bằng "${winner.config.curtainCallTitle}"`
+        : (this.aiMode === 'online'
+            ? (playerWon ? `🎉 Chúc mừng! ${winnerOwnerDesc} đã đánh bại đối thủ trực tuyến!` : `💪 ${winnerOwnerDesc} đã giành chiến thắng! Nhấn Đấu Lại để phục thù ngay.`)
+            : `${winnerOwnerDesc} đã làm chủ Thủy Đình!`);
+
+    const rematchBtn = document.getElementById('btnRematch');
+    if (window.CompetitiveDraft && window.CompetitiveDraft.active) {
+        if (rematchBtn) rematchBtn.classList.add('hidden');
+        window.CompetitiveDraft.handleRoundFinished(winner.isP1);
+    } else {
+        if (rematchBtn) rematchBtn.classList.remove('hidden');
+    }
+}
+                            triggerStageHazard(forcedType = null, fromRemoteSync = false) {
                 const types = ['dragon_fire', 'tsunami', 'golden_turtle'];
                 const chosen = forcedType || types[Math.floor(Math.random() * types.length)];
                 if (this.aiMode === 'online' && this.online.role === 'host' && !fromRemoteSync && window.OnlineBridge) {
@@ -8176,7 +8198,11 @@ if (f.charKey === 'hai_ba_trung' && f.trungForm === 'trung_nhi') {
                         this.showFeedback('');
                         const isProOnline = (window.CompetitiveDraft && window.CompetitiveDraft.onlineFormat === 'pro') || room.format === 'pro';
                         if (isProOnline && window.CompetitiveDraft) {
-                            window.CompetitiveDraft.startSeries(true);
+                            if (this.currentRole === 'host') {
+                                window.CompetitiveDraft.startSeries(true);
+                            } else {
+                                this.showFeedback('⏳ Đang chờ chủ phòng mở sảnh Cấm/Chọn BO5...', true);
+                            }
                         } else {
                             game.startOnlineMatch(room, this.currentRole);
                         }
@@ -8190,7 +8216,7 @@ if (f.charKey === 'hai_ba_trung' && f.trungForm === 'trung_nhi') {
                     }
                     case 'DRAFT_ACTION': {
                         if (window.CompetitiveDraft && msg.role !== this.currentRole) {
-                            window.CompetitiveDraft.selectHero(msg.heroId, true);
+                            window.CompetitiveDraft.selectHero(msg.heroId, true, msg);
                         }
                         break;
                     }
@@ -8269,6 +8295,13 @@ if (f.charKey === 'hai_ba_trung' && f.trungForm === 'trung_nhi') {
                 if (badge) badge.textContent = `${count} đang chờ`;
             }
             applyRemoteAction(msg) {
+                if (msg && msg.action === 'DRAFT_PACKET' && msg.draftPayload && window.CompetitiveDraft) {
+        const pkt = msg.draftPayload;
+        if (pkt.role !== this.currentRole) {
+            if (pkt.type === 'DRAFT_INIT') window.CompetitiveDraft.applyRemoteInit(pkt);
+            else if (pkt.type === 'DRAFT_ACTION') window.CompetitiveDraft.selectHero(pkt.heroId, true, pkt);
+        }
+        return;}
                 if (typeof game === 'undefined' || !game || !game.online.active) return;
                 if (msg.role && msg.role === this.currentRole) return;
                 const seq = msg.actionSeq || (game.online.lastRemoteActionSeq + 1);
@@ -8558,6 +8591,8 @@ if (f.charKey === 'hai_ba_trung' && f.trungForm === 'trung_nhi') {
                 this.turnIndex = 0;
                 this.timer = 15;
                 this.timerId = null;
+                this.seq = 0;
+                this.waitingPickSync = false;
 
                 this.bannedP1 = []; // 2 tướng P1 cấm
                 this.bannedP2 = []; // 2 tướng P2 cấm
@@ -8620,6 +8655,27 @@ if (f.charKey === 'hai_ba_trung' && f.trungForm === 'trung_nhi') {
                 }
             }
 
+            buildSyncPayload(extra = {}) {
+                return {
+                    code: window.OnlineBridge ? window.OnlineBridge.currentRoomCode : '',
+                    role: window.OnlineBridge ? window.OnlineBridge.currentRole : 'host',
+                    round: this.round,
+                    scoreP1: this.scoreP1,
+                    scoreP2: this.scoreP2,
+                    phase: this.phase,
+                    turnQueue: [...this.turnQueue],
+                    turnIndex: this.turnIndex,
+                    bannedP1: [...this.bannedP1],
+                    bannedP2: [...this.bannedP2],
+                    usedP1: [...this.usedP1],
+                    usedP2: [...this.usedP2],
+                    currentPickP1: this.currentPickP1,
+                    currentPickP2: this.currentPickP2,
+                    seq: this.seq,
+                    ...extra
+                };
+            }
+
             startSeries(isOnline = false) {
                 this.active = true;
                 this.isOnline = isOnline;
@@ -8632,6 +8688,8 @@ if (f.charKey === 'hai_ba_trung' && f.trungForm === 'trung_nhi') {
                 this.usedP2 = [];
                 this.currentPickP1 = null;
                 this.currentPickP2 = null;
+                this.waitingPickSync = false;
+                this.seq = 1;
 
                 // Random ngẫu nhiên bên cấm trước, sau đó luân phiên 2 lượt cấm mỗi bên (tổng 4 lượt cấm)
                 const firstBanner = Math.random() < 0.5 ? 'p1' : 'p2';
@@ -8641,14 +8699,15 @@ if (f.charKey === 'hai_ba_trung' && f.trungForm === 'trung_nhi') {
                 this.turnIndex = 0;
 
                 if (this.isOnline && window.OnlineBridge && window.OnlineBridge.currentRole === 'host') {
+                    const payload = this.buildSyncPayload({ type: 'DRAFT_INIT' });
+                    console.log('[DRAFT SEND INIT]', payload);
                     window.OnlineBridge.sendRaw({
-                        type: 'DRAFT_INIT',
-                        code: window.OnlineBridge.currentRoomCode,
-                        role: 'host',
-                        phase: 'ban',
-                        round: 1,
-                        turnQueue: this.turnQueue
-                    });
+    type: 'ACTION',
+    code: window.OnlineBridge.currentRoomCode,
+    role: window.OnlineBridge.currentRole,
+    action: 'DRAFT_PACKET',
+    draftPayload: payload
+});
                 }
 
                 document.getElementById('lobbyOverlay').classList.add('hidden');
@@ -8662,16 +8721,29 @@ if (f.charKey === 'hai_ba_trung' && f.trungForm === 'trung_nhi') {
             }
 
             applyRemoteInit(msg) {
+                console.log('[DRAFT RECV INIT]', msg);
                 this.active = true;
                 this.isOnline = true;
-                if (msg.round) this.round = msg.round;
+                this.waitingPickSync = false;
+
+                if (typeof msg.round === 'number') this.round = msg.round;
+                if (typeof msg.scoreP1 === 'number') this.scoreP1 = msg.scoreP1;
+                if (typeof msg.scoreP2 === 'number') this.scoreP2 = msg.scoreP2;
                 if (msg.phase) this.phase = msg.phase;
-                if (Array.isArray(msg.turnQueue)) this.turnQueue = msg.turnQueue;
-                this.turnIndex = 0;
+                if (Array.isArray(msg.turnQueue)) this.turnQueue = [...msg.turnQueue];
+                this.turnIndex = typeof msg.turnIndex === 'number' ? msg.turnIndex : 0;
+
+                if (Array.isArray(msg.bannedP1)) this.bannedP1 = [...msg.bannedP1];
+                if (Array.isArray(msg.bannedP2)) this.bannedP2 = [...msg.bannedP2];
+                if (Array.isArray(msg.usedP1)) this.usedP1 = [...msg.usedP1];
+                if (Array.isArray(msg.usedP2)) this.usedP2 = [...msg.usedP2];
+
                 if (this.phase === 'pick') {
-                    this.currentPickP1 = null;
-                    this.currentPickP2 = null;
+                    this.currentPickP1 = msg.currentPickP1 ?? null;
+                    this.currentPickP2 = msg.currentPickP2 ?? null;
                 }
+                if (typeof msg.seq === 'number') this.seq = msg.seq;
+
                 document.getElementById('lobbyOverlay').classList.add('hidden');
                 document.getElementById('modeModal').classList.add('hidden');
                 document.getElementById('onlineModal').classList.add('hidden');
@@ -8686,40 +8758,54 @@ if (f.charKey === 'hai_ba_trung' && f.trungForm === 'trung_nhi') {
                 this.currentPickP1 = null;
                 this.currentPickP2 = null;
                 this.phase = 'pick';
-
-                // Mỗi ván random ngẫu nhiên người được chọn tướng trước để công bằng
-                const firstPicker = Math.random() < 0.5 ? 'p1' : 'p2';
-                const secondPicker = firstPicker === 'p1' ? 'p2' : 'p1';
-                this.turnQueue = [firstPicker, secondPicker];
                 this.turnIndex = 0;
-
-                if (this.isOnline && window.OnlineBridge && window.OnlineBridge.currentRole === 'host') {
-                    window.OnlineBridge.sendRaw({
-                        type: 'DRAFT_INIT',
-                        code: window.OnlineBridge.currentRoomCode,
-                        role: 'host',
-                        phase: 'pick',
-                        round: this.round,
-                        turnQueue: this.turnQueue
-                    });
-                }
 
                 document.getElementById('victoryModal').classList.add('hidden');
                 document.getElementById('inGameHud').classList.add('hidden');
                 document.getElementById('competitiveDraftModal').classList.remove('hidden');
+
+                // Chỉ Host mới quay ngẫu nhiên người chọn trước rồi gửi sang Guest để tránh lệch lượt
+                if (this.isOnline && window.OnlineBridge && window.OnlineBridge.currentRole === 'guest') {
+                    this.waitingPickSync = true;
+                    this.turnQueue = [];
+                    this.renderDraftUI();
+                    return;
+                }
+
+                this.waitingPickSync = false;
+                const firstPicker = Math.random() < 0.5 ? 'p1' : 'p2';
+                const secondPicker = firstPicker === 'p1' ? 'p2' : 'p1';
+                this.turnQueue = [firstPicker, secondPicker];
+                this.seq++;
+
+                if (this.isOnline && window.OnlineBridge && window.OnlineBridge.currentRole === 'host') {
+                    const payload = this.buildSyncPayload({ type: 'DRAFT_INIT' });
+                    console.log('[DRAFT SEND PICK INIT]', payload);
+                    window.OnlineBridge.sendRaw({
+    type: 'ACTION',
+    code: window.OnlineBridge.currentRoomCode,
+    role: window.OnlineBridge.currentRole,
+    action: 'DRAFT_PACKET',
+    draftPayload: payload
+});                }
 
                 this.renderDraftUI();
                 this.startTurnTimer();
             }
 
             getCurrentTurnSlot() {
-                return this.turnQueue[this.turnIndex] || 'p1';
+                return this.turnQueue[this.turnIndex] || null;
+            }
+
+            getMySlot() {
+                if (!this.isOnline) return this.getCurrentTurnSlot();
+                return (window.OnlineBridge && window.OnlineBridge.currentRole === 'guest') ? 'p2' : 'p1';
             }
 
             canLocalControlCurrentTurn() {
+                if (this.waitingPickSync) return false;
                 if (!this.isOnline) return true; // 2P chung máy: cả 2 bấm chuột / chạm cảm ứng trực tiếp
-                const mySlot = (window.OnlineBridge && window.OnlineBridge.currentRole === 'guest') ? 'p2' : 'p1';
-                return this.getCurrentTurnSlot() === mySlot;
+                return this.getCurrentTurnSlot() === this.getMySlot();
             }
 
             isHeroUnavailable(heroId) {
@@ -8769,28 +8855,41 @@ if (f.charKey === 'hai_ba_trung' && f.trungForm === 'trung_nhi') {
                     : 'px-2 py-0.2 rounded bg-amber-500 text-stone-950 font-mono font-black text-xs sm:text-sm';
             }
 
-            selectHero(heroId, fromRemote = false) {
-                if (!this.active || this.isHeroUnavailable(heroId)) return;
+            selectHero(heroId, fromRemote = false, remoteMsg = null) {
+                if (!this.active) return;
+
+                if (fromRemote) {
+                    console.log('[DRAFT RECV ACTION]', { heroId, remoteMsg });
+                    this.waitingPickSync = false;
+                }
+
+                if (this.isHeroUnavailable(heroId)) return;
                 if (!fromRemote && !this.canLocalControlCurrentTurn()) return;
 
                 const slot = this.getCurrentTurnSlot();
+                if (!slot) return;
+
                 if (typeof audio !== 'undefined' && audio) {
                     audio.playWoodClack(this.phase === 'ban' ? 320 : 620, true);
-                }
-
-                if (!fromRemote && this.isOnline && window.OnlineBridge) {
-                    window.OnlineBridge.sendRaw({
-                        type: 'DRAFT_ACTION',
-                        code: window.OnlineBridge.currentRoomCode,
-                        role: window.OnlineBridge.currentRole,
-                        heroId
-                    });
                 }
 
                 if (this.phase === 'ban') {
                     if (slot === 'p1') this.bannedP1.push(heroId);
                     else this.bannedP2.push(heroId);
                     this.turnIndex++;
+                    this.seq++;
+
+                    if (!fromRemote && this.isOnline && window.OnlineBridge) {
+                        const payload = this.buildSyncPayload({ type: 'DRAFT_ACTION', heroId });
+                        console.log('[DRAFT SEND BAN]', payload);
+                        window.OnlineBridge.sendRaw({
+    type: 'ACTION',
+    code: window.OnlineBridge.currentRoomCode,
+    role: window.OnlineBridge.currentRole,
+    action: 'DRAFT_PACKET',
+    draftPayload: payload
+});                    }
+
                     if (this.turnIndex >= this.turnQueue.length) {
                         this.startNextPickRound();
                         return;
@@ -8804,6 +8903,20 @@ if (f.charKey === 'hai_ba_trung' && f.trungForm === 'trung_nhi') {
                         this.usedP2.push(heroId);
                     }
                     this.turnIndex++;
+                    this.seq++;
+
+                    if (!fromRemote && this.isOnline && window.OnlineBridge) {
+                        const payload = this.buildSyncPayload({ type: 'DRAFT_ACTION', heroId });
+                        console.log('[DRAFT SEND PICK]', payload);
+                        window.OnlineBridge.sendRaw({
+    type: 'ACTION',
+    code: window.OnlineBridge.currentRoomCode,
+    role: window.OnlineBridge.currentRole,
+    action: 'DRAFT_PACKET',
+    draftPayload: payload
+});
+                    }
+
                     if (this.turnIndex >= this.turnQueue.length) {
                         this.stopTurnTimer();
                         this.renderDraftUI();
@@ -8890,16 +9003,27 @@ if (f.charKey === 'hai_ba_trung' && f.trungForm === 'trung_nhi') {
             renderDraftUI() {
                 const slot = this.getCurrentTurnSlot();
                 const isBan = this.phase === 'ban';
+                const canControl = this.canLocalControlCurrentTurn();
                 const turnName = slot === 'p1' ? 'NGHỆ NHÂN 1 (P1)' : 'NGHỆ NHÂN 2 (P2)';
 
                 document.getElementById('draftScoreP1').textContent = this.scoreP1;
                 document.getElementById('draftScoreP2').textContent = this.scoreP2;
                 document.getElementById('draftRoundLabel').textContent = `VÁN ${this.round} / 5 (CHẠM 3)`;
-                document.getElementById('draftTurnBanner').textContent = isBan
-                    ? `🚫 LƯỢT ${turnName} CẤM TƯỚNG`
-                    : `⚔️ LƯỢT ${turnName} CHỌN TƯỚNG`;
+
+                if (this.waitingPickSync || !slot) {
+                    document.getElementById('draftTurnBanner').textContent = '⏳ ĐANG ĐỒNG BỘ LƯỢT CHỌN TỪ CHỦ PHÒNG...';
+                } else if (this.isOnline) {
+                    document.getElementById('draftTurnBanner').textContent = canControl
+                        ? (isBan ? `👉 LƯỢT CỦA BẠN (${turnName}) CẤM TƯỚNG` : `👉 LƯỢT CỦA BẠN (${turnName}) CHỌN TƯỚNG`)
+                        : (isBan ? `⏳ CHỜ ĐỐI THỦ (${turnName}) CẤM TƯỚNG...` : `⏳ CHỜ ĐỐI THỦ (${turnName}) CHỌN TƯỚNG...`);
+                } else {
+                    document.getElementById('draftTurnBanner').textContent = isBan
+                        ? `🚫 LƯỢT ${turnName} CẤM TƯỚNG`
+                        : `⚔️ LƯỢT ${turnName} CHỌN TƯỚNG`;
+                }
+
                 document.getElementById('draftPhaseSubHint').textContent = isBan
-                    ? `🚫 Giai đoạn Cấm (${this.turnIndex + 1}/4): Cấm 2 tướng mỗi bên (tổng 4 tướng)`
+                    ? `🚫 Giai đoạn Cấm (${Math.min(this.turnIndex + 1, 4)}/4): Cấm 2 tướng mỗi bên (tổng 4 tướng)`
                     : `⚔️ Ván ${this.round}: Người chọn sau không được trùng tướng đối thủ & các ván trước`;
 
                 document.getElementById('draftP1OrderBadge').textContent = slot === 'p1' ? (isBan ? 'ĐANG CẤM' : 'ĐANG CHỌN') : 'CHỜ LƯỢT';
@@ -8932,15 +9056,16 @@ if (f.charKey === 'hai_ba_trung' && f.trungForm === 'trung_nhi') {
                 grid.innerHTML = '';
                 Object.values(ROSTER).forEach(hero => {
                     const reason = this.isHeroUnavailable(hero.id);
+                    const locked = Boolean(reason) || !canControl;
                     const btn = document.createElement('button');
                     btn.type = 'button';
-                    btn.className = `draft-card-item p-1 flex flex-col items-center justify-center text-center cursor-pointer ${reason ? 'draft-disabled' : ''}`;
+                    btn.className = `draft-card-item p-1 flex flex-col items-center justify-center text-center cursor-pointer ${locked ? 'draft-disabled' : ''}`;
                     btn.innerHTML = `
                         <span class="text-base sm:text-xl leading-none">${hero.icon}</span>
                         <span class="text-[8px] sm:text-[9px] font-black text-amber-100 truncate w-full mt-0.5">${hero.name}</span>
                         ${reason ? `<span class="text-[7px] font-black text-red-400 uppercase">${reason}</span>` : ''}
                     `;
-                    if (!reason) {
+                    if (!locked) {
                         btn.addEventListener('click', () => this.selectHero(hero.id, false));
                     }
                     grid.appendChild(btn);
